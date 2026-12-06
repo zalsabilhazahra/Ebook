@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mengenal Komunikasi Asertif - E-Book Digital BK SMA Kelas X</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces / Nunito & Plus Jakarta Sans untuk kenyamanan baca e-book -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara balik halaman lembut -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Nunito"', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: {
+                            50: '#FFFDFB',
+                            100: '#FAF6F0',
+                            200: '#F2EADE',
+                        },
+                        blush: {
+                            50: '#FFF5F7',
+                            100: '#FCE7EC',
+                            200: '#F8CFD9',
+                            300: '#F2AEC0',
+                            400: '#E8859E',
+                            500: '#DC6584',
+                        },
+                        dusty: {
+                            100: '#F5E1E6',
+                            400: '#C97B8D',
+                            500: '#B56376',
+                            600: '#9A4D60',
+                        },
+                        ice: {
+                            50: '#F2F8FC',
+                            100: '#E2F0F9',
+                            200: '#C5E1F3',
+                            300: '#9AC9E8',
+                            500: '#589ECC',
+                            600: '#3D81B0',
+                        },
+                        steal: {
+                            50: '#F0F9F8',
+                            100: '#DCF1EE',
+                            200: '#B8E2DC',
+                            500: '#499F94',
+                            600: '#358077',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF6F0;
+            background-image:
+                radial-gradient(#F8CFD9 1.2px, transparent 1.2px),
+                radial-gradient(#C5E1F3 1.2px, #FAF6F0 1.2px);
+            background-size: 46px 46px;
+            background-position: 0 0, 23px 23px;
+            color: #2E2933;
+            overflow-x: hidden;
+        }
+
+        /* Animasi transisi halaman e-book yang lembut */
+        @keyframes pageTurn {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .page-transition {
+            animation: pageTurn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Efek bayangan tulang buku (book spine) pada layar besar */
+        .ebook-sheet {
+            box-shadow:
+                0 20px 45px -15px rgba(154, 77, 96, 0.14),
+                0 4px 14px -2px rgba(61, 129, 176, 0.08);
+        }
+
+        /* Custom scrollbar lembut */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF6F0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E8859E;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-blush-200 selection:text-dusty-600">
+
+    <!-- ====================================================== -->
+    <!-- HEADER E-BOOK & INDIKATOR PROGRES MEMBACA              -->
+    <!-- ====================================================== -->
+    <header class="sticky top-0 z-40 bg-ivory-50/95 backdrop-blur-md border-b border-blush-200">
+        <!-- Progress Bar Membaca di paling atas -->
+        <div class="w-full h-1.5 bg-blush-100">
+            <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-dusty-500 via-blush-400 to-ice-500 transition-all duration-300" style="width: 10%;"></div>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+            <!-- Tombol Buka Daftar Isi -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="toggleTocDrawer()" class="px-3.5 py-2 rounded-xl bg-blush-100 hover:bg-blush-200 text-dusty-600 font-display font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16"></path>
+                    </svg>
+                    <span>Daftar Isi</span>
+                </button>
+                <span class="hidden md:inline-block text-xs font-bold text-slate-500 truncate max-w-xs">
+                    E-Book BK Kelas X • Mengenal Komunikasi Asertif
+                </span>
+            </div>
+
+            <!-- Nomor Halaman & Persentase Baca -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="header-chapter-label" class="hidden sm:inline-block px-3 py-1 rounded-full bg-ice-100 text-ice-600 text-xs font-bold">
+                    Halaman 1: Cover
+                </span>
+                <div class="px-3.5 py-1.5 rounded-xl bg-white border border-blush-200 font-display font-extrabold text-xs sm:text-sm text-dusty-600 shadow-2xs">
+                    Hal. <span id="current-page-num">1</span> / 10
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ====================================================== -->
+    <!-- DRAWER / MODAL DAFTAR ISI INTERAKTIF                   -->
+    <!-- ====================================================== -->
+    <div id="toc-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex justify-start" onclick="closeTocDrawer()">
+        <aside class="w-80 sm:w-96 bg-ivory-50 h-full border-r-2 border-blush-200 shadow-2xl flex flex-col justify-between p-5 sm:p-6 overflow-y-auto" onclick="event.stopPropagation()">
+            <div class="space-y-5">
+                <div class="flex items-center justify-between border-b border-blush-200 pb-3.5">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-dusty-500">Navigasi E-Book</span>
+                        <h2 class="font-display font-black text-xl text-slate-800">Daftar Isi</h2>
+                    </div>
+                    <button onclick="closeTocDrawer()" aria-label="Tutup Daftar Isi" class="w-9 h-9 rounded-xl bg-blush-100 hover:bg-blush-200 text-dusty-600 font-bold flex items-center justify-center">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- List 10 Halaman -->
+                <nav id="toc-list" class="space-y-1.5">
+                    <!-- Dirender via JS -->
+                </nav>
+            </div>
+
+            <div class="pt-4 border-t border-blush-200 text-xs text-slate-500 space-y-1">
+                <div class="font-bold text-dusty-600">Layanan Bimbingan & Konseling</div>
+                <p>Peserta Didik Kelas X SMA (Fase E)</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- AREA UTAMA HALAMAN E-BOOK                              -->
+    <!-- ====================================================== -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-5 sm:py-8 flex flex-col justify-center">
+
+        <!-- KERTAS E-BOOK UTAMA -->
+        <article id="ebook-container" class="ebook-sheet bg-ivory-50 rounded-3xl border-2 border-blush-200 overflow-hidden min-h-[540px] flex flex-col justify-between relative">
+
+            <!-- Strip Dekoratif Atas -->
+            <div class="h-2 w-full bg-gradient-to-r from-blush-400 via-ice-300 to-steal-500"></div>
+
+            <!-- KONTEN DINAMIS PER HALAMAN (1 - 10) -->
+            <div id="page-content" class="p-6 sm:p-10 lg:p-12 flex-grow flex flex-col justify-center page-transition">
+                <!-- Dirender secara dinamis oleh JavaScript -->
+            </div>
+
+            <!-- FOOTER HALAMAN E-BOOK & NAVIGASI BAWAH -->
+            <div class="bg-white/90 border-t border-blush-200 px-5 sm:px-8 py-4 flex items-center justify-between gap-3">
+                <button id="btn-prev-page" onclick="prevPage()" class="px-4 sm:px-5 py-2.5 rounded-2xl bg-ivory-100 hover:bg-blush-100 disabled:opacity-40 disabled:pointer-events-none text-dusty-600 font-display font-extrabold text-xs sm:text-sm border border-blush-200 transition-all flex items-center gap-1.5">
+                    <span>←</span>
+                    <span>Sebelumnya</span>
+                </button>
+
+                <!-- Titik Indikator Halaman (Dots) -->
+                <div id="page-dots" class="hidden sm:flex items-center gap-1.5">
+                    <!-- Dirender via JS -->
+                </div>
+
+                <button id="btn-next-page" onclick="nextPage()" class="px-4 sm:px-6 py-2.5 rounded-2xl bg-gradient-to-r from-dusty-500 to-blush-500 hover:from-dusty-600 hover:to-blush-500 disabled:opacity-40 disabled:pointer-events-none text-white font-display font-extrabold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-1.5">
+                    <span id="btn-next-label">Mulai Baca</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </article>
+
+    </main>
+
+    <!-- ====================================================== -->
+    <!-- FOOTER KECIL                                           -->
+    <!-- ====================================================== -->
+    <footer class="text-center py-3 px-4 text-xs text-slate-500">
+        E-Book Digital Bimbingan dan Konseling • SMA Kelas X (Fase E) • “Berani Bicara, Tetap Saling Menghargai!”
+    </footer>
+
+    <!-- ====================================================== -->
+    <!-- JAVASCRIPT KONTEN 10 HALAMAN E-BOOK & INTERAKTIVITAS   -->
+    <!-- ====================================================== -->
+    <script>
+        // Efek suara balik halaman lembut menggunakan Tone.js
+        let pageSynth = null;
+        function playPageFlipSound() {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (!pageSynth) {
+                    pageSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.08, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    pageSynth.volume.value = -18;
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                pageSynth.triggerAttackRelease('G4', '32n');
+            } catch (e) {
+                // Abaikan bila audio belum diizinkan browser
+            }
+        }
+
+        // State E-Book
+        let currentPage = 1;
+        const totalPages = 10;
+        let activeSchoolCaseTab = 0; // Untuk interaksi tab contoh kasus di Halaman 6
+
+        // Daftar Bab untuk Daftar Isi
+        const chapters = [
+            { num: 1, title: "Cover E-Book", subtitle: "Halaman Sampul" },
+            { num: 2, title: "Pengantar", subtitle: "Mengapa Komunikasi Penting?" },
+            { num: 3, title: "Mengenal Komunikasi Asertif", subtitle: "Pengertian & Makna Utama" },
+            { num: 4, title: "Ciri-Ciri Komunikasi Asertif", subtitle: "6 Karakteristik Utama" },
+            { num: 5, title: "Mengenali Tiga Gaya Komunikasi", subtitle: "Pasif, Agresif, dan Asertif" },
+            { num: 6, title: "Contoh dalam Kehidupan Sekolah", subtitle: "Simulasi Respons Nyata" },
+            { num: 7, title: "Manfaat Komunikasi Asertif", subtitle: "Dampak Positif Sehari-hari" },
+            { num: 8, title: "Rangkuman Materi", subtitle: "Intisari Pembelajaran" },
+            { num: 9, title: "Refleksi Diri", subtitle: "Kenali Kebiasaan Komunikasimu" },
+            { num: 10, title: "Penutup", subtitle: "Pesan Utama & Slogan" }
+        ];
+
+        // Ilustrasi Digital Konsisten Siswa SMA (Fresh Pink & Blue Style)
+        const illustrations = {
+            cover: `
+            <svg viewBox="0 0 360 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto max-w-xs sm:max-w-sm mx-auto drop-shadow-sm">
+                <!-- Latar Lingkaran Fresh Pink & Ice Blue -->
+                <circle cx="180" cy="155" r="128" fill="#FCE7EC"/>
+                <circle cx="180" cy="155" r="102" fill="#E2F0F9"/>
+                <circle cx="72" cy="70" r="16" fill="#B8E2DC"/>
+                <circle cx="292" cy="84" r="12" fill="#F8CFD9"/>
+
+                <!-- Speech Bubble Kiri (Blush Pink) -->
+                <rect x="24" y="34" width="136" height="44" rx="16" fill="#FFFFFF" stroke="#DC6584" stroke-width="2.5"/>
+                <path d="M78 78L88 91L96 78H78Z" fill="#FFFFFF" stroke="#DC6584" stroke-width="2.5"/>
+                <line x1="80" y1="78" x2="94" y2="78" stroke="#FFFFFF" stroke-width="3.5"/>
+                <text x="40" y="54" fill="#9A4D60" font-family="Nunito, sans-serif" font-weight="800" font-size="11.5">Berani Ungkapkan</text>
+                <text x="40" y="69" fill="#9A4D60" font-family="Nunito, sans-serif" font-weight="700" font-size="11">Pendapatmu!</text>
+
+                <!-- Speech Bubble Kanan (Ice Blue / Soft Teal) -->
+                <rect x="200" y="42" width="138" height="44" rx="16" fill="#FFFFFF" stroke="#3D81B0" stroke-width="2.5"/>
+                <path d="M266 86L256 99L248 86H266Z" fill="#FFFFFF" stroke="#3D81B0" stroke-width="2.5"/>
+                <line x1="250" y1="86" x2="264" y2="86" stroke="#FFFFFF" stroke-width="3.5"/>
+                <text x="216" y="62" fill="#3D81B0" font-family="Nunito, sans-serif" font-weight="800" font-size="11.5">Tetap Menghargai</text>
+                <text x="216" y="77" fill="#3D81B0" font-family="Nunito, sans-serif" font-weight="700" font-size="11">Orang Lain!</text>
+
+                <!-- Siswi SMA Kiri (Seragam Putih Abu + Hijab Dusty Rose) -->
+                <g transform="translate(52, 102)">
+                    <path d="M22 122C22 99 42 87 65 87C88 87 108 99 108 122V168H22V122Z" fill="#FFFFFF" stroke="#2E2933" stroke-width="2.5"/>
+                    <path d="M60 91L70 91L68 130L65 136L62 130L60 91Z" fill="#94A3B8" stroke="#2E2933" stroke-width="2"/>
+                    <path d="M32 50C32 27 47 16 65 16C83 16 98 27 98 50V104C98 113 83 120 65 120C47 120 32 113 32 104V50Z" fill="#E8859E" stroke="#2E2933" stroke-width="2.5"/>
+                    <circle cx="65" cy="58" r="24" fill="#FDE2C4" stroke="#2E2933" stroke-width="2.2"/>
+                    <circle cx="57" cy="55" r="2.8" fill="#2E2933"/>
+                    <circle cx="73" cy="55" r="2.8" fill="#2E2933"/>
+                    <path d="M58 66C61 70 69 70 72 66" stroke="#2E2933" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="52" cy="61" rx="3.5" ry="2" fill="#E8859E" opacity="0.55"/>
+                    <ellipse cx="78" cy="61" rx="3.5" ry="2" fill="#E8859E" opacity="0.55"/>
+                </g>
+
+                <!-- Siswa SMA Kanan (Seragam Putih Abu + Buku Ice Blue) -->
+                <g transform="translate(194, 106)">
+                    <path d="M20 118C20 95 40 83 63 83C86 83 106 95 106 118V164H20V118Z" fill="#FFFFFF" stroke="#2E2933" stroke-width="2.5"/>
+                    <path d="M58 87L68 87L66 126L63 132L60 126L58 87Z" fill="#94A3B8" stroke="#2E2933" stroke-width="2"/>
+                    <rect x="55" y="70" width="16" height="15" rx="5" fill="#F5CFA8" stroke="#2E2933" stroke-width="2"/>
+                    <circle cx="63" cy="50" r="25" fill="#F5CFA8" stroke="#2E2933" stroke-width="2.2"/>
+                    <path d="M38 46C38 26 50 16 66 16C82 16 90 28 88 44C80 33 68 32 56 34C48 36 42 40 38 46Z" fill="#2E2933"/>
+                    <circle cx="55" cy="49" r="2.8" fill="#2E2933"/>
+                    <circle cx="71" cy="49" r="2.8" fill="#2E2933"/>
+                    <path d="M56 61C59 65 67 65 70 61" stroke="#2E2933" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Buku Pelajaran -->
+                    <rect x="14" y="114" width="42" height="30" rx="6" fill="#589ECC" stroke="#2E2933" stroke-width="2.2" transform="rotate(-6 14 114)"/>
+                </g>
+
+                <!-- Ikon Jembatan Percakapan di Tengah -->
+                <circle cx="180" cy="144" r="17" fill="#FFFFFF" stroke="#499F94" stroke-width="2.5"/>
+                <path d="M174 144H186M180 138V150" stroke="#358077" stroke-width="2.6" stroke-linecap="round" transform="rotate(45 180 144)"/>
+            </svg>`,
+
+            intro: `
+            <svg viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto max-w-[240px] mx-auto">
+                <rect x="16" y="16" width="248" height="188" rx="28" fill="#E2F0F9"/>
+                <circle cx="140" cy="110" r="76" fill="#FCE7EC"/>
+                <!-- Tiga Gelembung Komunikasi Terhubung -->
+                <rect x="44" y="46" width="84" height="36" rx="14" fill="#FFFFFF" stroke="#DC6584" stroke-width="2.2"/>
+                <text x="62" y="68" fill="#9A4D60" font-family="Nunito, sans-serif" font-weight="800" font-size="11">Pikiran</text>
+
+                <rect x="152" y="54" width="86" height="36" rx="14" fill="#FFFFFF" stroke="#3D81B0" stroke-width="2.2"/>
+                <text x="169" y="76" fill="#3D81B0" font-family="Nunito, sans-serif" font-weight="800" font-size="11">Perasaan</text>
+
+                <rect x="86" y="128" width="108" height="38" rx="14" fill="#FFFFFF" stroke="#358077" stroke-width="2.2"/>
+                <text x="103" y="151" fill="#358077" font-family="Nunito, sans-serif" font-weight="800" font-size="11">Saling Paham</text>
+
+                <path d="M105 82L126 128" stroke="#DC6584" stroke-width="2.2" stroke-dasharray="4 4"/>
+                <path d="M178 90L155 128" stroke="#3D81B0" stroke-width="2.2" stroke-dasharray="4 4"/>
+            </svg>`,
+
+            discussion: `
+            <svg viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto max-w-[280px] mx-auto">
+                <rect x="10" y="10" width="300" height="200" rx="28" fill="#F0F9F8"/>
+                <circle cx="160" cy="112" r="82" fill="#FCE7EC"/>
+                <!-- Meja Diskusi -->
+                <rect x="65" y="164" width="190" height="14" rx="7" fill="#C5E1F3" stroke="#2E2933" stroke-width="2"/>
+                <!-- Siswa Kiri Berdiskusi -->
+                <circle cx="105" cy="96" r="22" fill="#FDE2C4" stroke="#2E2933" stroke-width="2.2"/>
+                <path d="M83 92C83 75 94 68 106 68C118 68 127 76 126 90" fill="#2E2933"/>
+                <circle cx="99" cy="95" r="2.4" fill="#2E2933"/>
+                <circle cx="111" cy="95" r="2.4" fill="#2E2933"/>
+                <path d="M100 104C103 107 108 107 111 104" stroke="#2E2933" stroke-width="2" stroke-linecap="round"/>
+                <path d="M74 164C74 139 88 126 105 126C122 126 136 139 136 164H74Z" fill="#FFFFFF" stroke="#2E2933" stroke-width="2.2"/>
+
+                <!-- Siswi Kanan Mendengar & Merespons -->
+                <circle cx="215" cy="96" r="22" fill="#F5CFA8" stroke="#2E2933" stroke-width="2.2"/>
+                <path d="M193 93C193 74 203 67 215 67C227 67 237 74 237 93V122H193V93Z" fill="#E8859E" stroke="#2E2933" stroke-width="2.2"/>
+                <circle cx="215" cy="96" r="18" fill="#F5CFA8"/>
+                <circle cx="209" cy="95" r="2.4" fill="#2E2933"/>
+                <circle cx="221" cy="95" r="2.4" fill="#2E2933"/>
+                <path d="M210 104C213 107 218 107 221 104" stroke="#2E2933" stroke-width="2" stroke-linecap="round"/>
+                <path d="M184 164C184 139 198 126 215 126C232 126 246 139 246 164H184Z" fill="#FFFFFF" stroke="#2E2933" stroke-width="2.2"/>
+
+                <!-- Simbol Keseimbangan Hak -->
+                <rect x="134" y="34" width="52" height="30" rx="12" fill="#FFFFFF" stroke="#499F94" stroke-width="2.2"/>
+                <path d="M151 49L157 55L170 43" stroke="#358077" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`
+        };
+
+        // Data Contoh Kehidupan Sekolah (Halaman 6)
+        const schoolExamplesData = [
+            {
+                tabTitle: "1. Teman Meminta Jawaban Tugas",
+                situation: "Lima menit sebelum bel masuk, teman sebangkumu meminta buku tugasmu untuk disalin karena ia belum mengerjakannya di rumah.",
+                pasif: "“Yaudah nih cepat salin, tapi awas jangan sampai ketahuan guru ya.” (Mengiyakan meski merasa kesal usahamu dimanfaatkan)",
+                agresif: "“Enak aja! Makanya jangan malas, kerjain sendiri sana!” (Menolak dengan nada kasar dan merendahkan teman)",
+                asertif: "“Maaf, aku tidak bisa kasih bukuku untuk disalin. Tapi kalau kamu bingung, yuk aku bantu jelaskan caranya biar bisa kamu kerjakan sendiri.”"
+            },
+            {
+                tabTitle: "2. Pendapat Tidak Didengarkan",
+                situation: "Saat diskusi kelompok menyusun presentasi kelas, idemu terus dipotong oleh teman lain dan belum sempat dijelaskan sampai selesai.",
+                pasif: "Langsung diam, menunduk, dan menyimpan ide sendiri karena takut dianggap mengganggu jalannya diskusi.",
+                agresif: "“Kalau omonganku nggak pernah didengar, buat apa aku di kelompok ini?! Kalian kerjakan saja sendiri!”",
+                asertif: "“Permisi teman-teman, boleh aku selesaikan dulu penjelasanku sebentar agar kita punya lebih banyak pilihan ide untuk dibandingkan?”"
+            },
+            {
+                tabTitle: "3. Ajakan yang Tidak Diinginkan",
+                situation: "Teman mengajakmu meninggalkan kelas saat jam pelajaran berlangsung untuk nongkrong di kantin belakang.",
+                pasif: "“Duh gimana ya... yaudah deh aku ikut sebentar aja.” (Mengikuti ajakan teman meski bertentangan dengan keinginan dan aturan)",
+                agresif: "“Kalian tuh nggak niat sekolah ya! Jangan ngajak-ngajak aku bolos!” (Menolak dengan menghakimi teman)",
+                asertif: "“Maaf, aku tidak bisa ikut keluar kelas. Aku ingin tetap mengikuti pelajaran hari ini, nanti pas istirahat kita ketemu di kantin ya.”"
+            }
+        ];
+
+        // ======================================================
+        // FUNGSI RENDER SETIAP HALAMAN (1 SAMPAI 10)
+        // ======================================================
+        function getPageHTML(page) {
+            switch (page) {
+                // HALAMAN 1 – COVER
+                case 1:
+                    return `
+                    <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-8">
+                        <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blush-100 border border-blush-200 text-dusty-600 text-xs sm:text-sm font-bold">
+                                <span>📘 Layanan Bimbingan dan Konseling • Kelas X SMA (Fase E)</span>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <h1 class="font-display font-black text-3xl sm:text-4xl lg:text-[42px] text-slate-800 leading-tight tracking-tight">
+                                    MENGENAL <span class="text-transparent bg-clip-text bg-gradient-to-r from-dusty-600 via-blush-500 to-ice-600">KOMUNIKASI ASERTIF</span>
+                                </h1>
+                                <p class="font-display font-extrabold text-lg sm:text-xl text-dusty-500">
+                                    “Berani Mengungkapkan Pendapat dengan Tetap Menghargai Orang Lain”
+                                </p>
+                            </div>
+
+                            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                                E-book digital interaktif yang membantumu memahami cara menyampaikan pikiran, perasaan, dan batasan diri secara jujur, santun, dan percaya diri di lingkungan sekolah maupun kehidupan sehari-hari.
+                            </p>
+
+                            <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                                <button onclick="nextPage()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-dusty-500 to-blush-500 hover:from-dusty-600 hover:to-blush-500 text-white font-display font-extrabold text-sm sm:text-base shadow-md transition-all flex items-center gap-2">
+                                    <span>Mulai Membaca E-Book</span>
+                                    <span>→</span>
+                                </button>
+                                <button onclick="toggleTocDrawer()" class="px-5 py-3.5 rounded-2xl bg-ice-100 hover:bg-ice-200 text-ice-600 font-display font-extrabold text-sm sm:text-base transition-colors">
+                                    📑 Lihat Daftar Isi
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            ${illustrations.cover}
+                        </div>
+                    </div>`;
+
+                // HALAMAN 2 – PENGANTAR
+                case 2:
+                    return `
+                    <div class="space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 2 • Pengantar</span>
+                            <span class="text-xs font-bold text-ice-600 bg-ice-100 px-3 py-1 rounded-full">Langkah Awal Memahami Diri</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div class="md:col-span-7 space-y-4">
+                                <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 leading-snug">
+                                    Mengapa Cara Kita Berkomunikasi Itu Penting?
+                                </h2>
+                                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                    Setiap hari di sekolah, kita selalu berinteraksi dengan teman sebaya, guru, maupun warga sekolah lainnya—mulai dari berdiskusi di kelas, bekerja dalam kelompok, hingga menyampaikan keinginan atau penolakan.
+                                </p>
+                                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                    Namun, tidak jarang remaja merasa serba salah: <strong>jika terlalu diam</strong>, perasaan sendiri terpendam; <strong>jika terlalu keras</strong>, hubungan dengan teman bisa renggang. Di sinilah keterampilan <strong>komunikasi asertif</strong> berperan penting.
+                                </p>
+                            </div>
+                            <div class="md:col-span-5">
+                                ${illustrations.intro}
+                            </div>
+                        </div>
+
+                        <!-- Tujuan Mempelajari Komunikasi Asertif -->
+                        <div class="bg-gradient-to-r from-blush-50 via-ivory-100 to-ice-50 border border-blush-200 rounded-2xl p-5 space-y-3">
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-dusty-600 flex items-center gap-2">
+                                <span>🎯</span> Tujuan Mempelajari Materi Ini:
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                                <div class="bg-white/90 p-3.5 rounded-xl border border-blush-100">
+                                    <span class="font-extrabold text-dusty-600 block mb-1">1. Memahami Konsep</span>
+                                    Mengenal pengertian serta ciri-ciri komunikasi asertif secara utuh.
+                                </div>
+                                <div class="bg-white/90 p-3.5 rounded-xl border border-ice-200">
+                                    <span class="font-extrabold text-ice-600 block mb-1">2. Mengenali Perbedaan</span>
+                                    Membedakan pola komunikasi pasif, agresif, dan asertif dalam pergaulan.
+                                </div>
+                                <div class="bg-white/90 p-3.5 rounded-xl border border-steal-200">
+                                    <span class="font-extrabold text-steal-600 block mb-1">3. Menerapkan di Sekolah</span>
+                                    Berani menyampaikan pendapat dan menolak ajakan kurang tepat secara santun.
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                // HALAMAN 3 – MENGENAL KOMUNIKASI ASERTIF
+                case 3:
+                    return `
+                    <div class="space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 3 • Konsep Dasar</span>
+                            <span class="text-xs font-bold text-steal-600 bg-steal-100 px-3 py-1 rounded-full">Pengertian Komunikasi Asertif</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            <div class="md:col-span-5 order-2 md:order-1">
+                                ${illustrations.discussion}
+                            </div>
+
+                            <div class="md:col-span-7 space-y-4 order-1 md:order-2">
+                                <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 leading-snug">
+                                    Apa Itu Komunikasi Asertif?
+                                </h2>
+
+                                <div class="bg-blush-50 border-l-4 border-dusty-500 rounded-r-2xl p-4 sm:p-5">
+                                    <p class="text-sm sm:text-base text-slate-800 font-semibold leading-relaxed">
+                                        Komunikasi asertif adalah kemampuan menyampaikan pikiran, perasaan, pendapat, dan kebutuhan secara <strong>jujur, jelas, dan tegas</strong>, tanpa menyakiti, merendahkan, atau mengabaikan hak orang lain.
+                                    </p>
+                                </div>
+
+                                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                                    Sederhananya, komunikasi asertif berada di titik tengah yang seimbang: kamu <strong>menghargai dirimu sendiri</strong> (berani bersuara saat setuju maupun tidak setuju) sekaligus <strong>menghargai lawan bicaramu</strong> (menyampaikannya dengan bahasa yang sopan dan tenang).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Highlight 2 Pilar Keseimbangan -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div class="bg-ice-50 border border-ice-200 rounded-2xl p-4 flex items-start gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-ice-500 text-white font-display font-black flex items-center justify-center shrink-0">💬</span>
+                                <div>
+                                    <h4 class="font-display font-extrabold text-sm sm:text-base text-ice-600">Menghargai Hak Diri Sendiri</h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tidak memendam ketidaknyamanan atau memaksakan diri demi menyenangkan semua orang.</p>
+                                </div>
+                            </div>
+                            <div class="bg-steal-50 border border-steal-200 rounded-2xl p-4 flex items-start gap-3">
+                                <span class="w-10 h-10 rounded-xl bg-steal-500 text-white font-display font-black flex items-center justify-center shrink-0">🤝</span>
+                                <div>
+                                    <h4 class="font-display font-extrabold text-sm sm:text-base text-steal-600">Menghargai Hak Orang Lain</h4>
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Tetap mendengarkan sudut pandang teman dan tidak memaksakan kehendak.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                // HALAMAN 4 – CIRI-CIRI KOMUNIKASI ASERTIF
+                case 4:
+                    const traits = [
+                        { num: "01", icon: "💎", title: "Jujur dalam Menyampaikan Pendapat", desc: "Mengungkapkan pikiran dan perasaan apa adanya sesuai kenyataan, tanpa berpura-pura atau menyembunyikan maksud.", bg: "bg-blush-50 border-blush-200", badge: "bg-dusty-500" },
+                        { num: "02", icon: "🛡️", title: "Tegas dan Percaya Diri", desc: "Berbicara dengan nada tenang, kontak mata wajar, dan sikap yakin tanpa perlu membentak atau merendahkan.", bg: "bg-ice-50 border-ice-200", badge: "bg-ice-500" },
+                        { num: "03", icon: "🌸", title: "Menghargai Orang Lain", desc: "Tetap memperhatikan perasaan, martabat, dan hak lawan bicara meskipun sedang berbeda pendapat.", bg: "bg-steal-50 border-steal-200", badge: "bg-steal-500" },
+                        { num: "04", icon: "🗨️", title: "Terbuka dalam Berkomunikasi", desc: "Bersedia mendengarkan masukan orang lain dengan pikiran terbuka dan mengajak berdiskusi secara sehat.", bg: "bg-ice-50 border-ice-200", badge: "bg-ice-600" },
+                        { num: "05", icon: "✋", title: "Mampu Mengatakan Tidak", desc: "Berani menolak permintaan atau ajakan yang tidak sesuai kebutuhan, kemampuan, maupun nilai diri secara sopan.", bg: "bg-blush-50 border-blush-200", badge: "bg-blush-500" },
+                        { num: "06", icon: "🧭", title: "Bertanggung Jawab", desc: "Menyadari dan menerima konsekuensi dari setiap pendapat, pilihan, serta kata-kata yang diucapkan.", bg: "bg-steal-50 border-steal-200", badge: "bg-steal-600" }
+                    ];
+                    return `
+                    <div class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 4 • Karakteristik Utama</span>
+                            <span class="text-xs font-bold text-dusty-600 bg-blush-100 px-3 py-1 rounded-full">6 Ciri Komunikasi Asertif</span>
+                        </div>
+
+                        <div>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Enam Ciri Komunikasi Asertif</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Kenali enam tanda utama seseorang sedang menerapkan komunikasi asertif:</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                            ${traits.map(t => `
+                                <div class="rounded-2xl border-2 ${t.bg} p-4 space-y-2 shadow-2xs hover:-translate-y-0.5 transition-transform">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-2xl">${t.icon}</span>
+                                        <span class="px-2.5 py-0.5 rounded-lg ${t.badge} text-white font-display font-black text-xs">${t.num}</span>
+                                    </div>
+                                    <h3 class="font-display font-extrabold text-sm sm:text-base text-slate-800 leading-snug">${t.title}</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">${t.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+
+                // HALAMAN 5 – MENGENALI TIGA GAYA KOMUNIKASI
+                case 5:
+                    return `
+                    <div class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 5 • Perbandingan Gaya</span>
+                            <span class="text-xs font-bold text-ice-600 bg-ice-100 px-3 py-1 rounded-full">Pasif vs Agresif vs Asertif</span>
+                        </div>
+
+                        <div>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Mengenali Tiga Gaya Komunikasi</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Setiap orang bisa menggunakan gaya komunikasi yang berbeda tergantung situasi. Yuk bandingkan ketiganya!</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Kartu 1: Pasif -->
+                            <div class="rounded-2xl border-2 border-ice-200 bg-ice-50/80 p-5 flex flex-col justify-between space-y-4">
+                                <div class="space-y-2.5">
+                                    <div class="w-12 h-12 rounded-2xl bg-ice-200 text-ice-600 flex items-center justify-center text-2xl">😶</div>
+                                    <h3 class="font-display font-black text-lg text-ice-600">Komunikasi Pasif</h3>
+                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        Cenderung diam, memendam perasaan, ragu menyampaikan pendapat, dan selalu mengiyakan keinginan orang lain karena takut konflik atau takut mengecewakan teman.
+                                    </p>
+                                </div>
+                                <div class="bg-white/90 rounded-xl p-3 border border-ice-200 text-xs text-slate-600">
+                                    <strong class="text-ice-600 block mb-0.5">Pola Sikap:</strong>
+                                    Mengabaikan hak diri sendiri demi menyenangkan orang lain.
+                                </div>
+                            </div>
+
+                            <!-- Kartu 2: Agresif -->
+                            <div class="rounded-2xl border-2 border-blush-300 bg-blush-50/90 p-5 flex flex-col justify-between space-y-4">
+                                <div class="space-y-2.5">
+                                    <div class="w-12 h-12 rounded-2xl bg-blush-200 text-dusty-600 flex items-center justify-center text-2xl">😠</div>
+                                    <h3 class="font-display font-black text-lg text-dusty-600">Komunikasi Agresif</h3>
+                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        Menyampaikan keinginan atau pendapat dengan nada tinggi, menyalahkan, memaksakan kehendak, serta kurang menghargai perasaan maupun pendapat orang lain.
+                                    </p>
+                                </div>
+                                <div class="bg-white/90 rounded-xl p-3 border border-blush-200 text-xs text-slate-600">
+                                    <strong class="text-dusty-600 block mb-0.5">Pola Sikap:</strong>
+                                    Mempertahankan hak diri dengan mengabaikan hak orang lain.
+                                </div>
+                            </div>
+
+                            <!-- Kartu 3: Asertif -->
+                            <div class="rounded-2xl border-2 border-steal-500 bg-steal-50 p-5 flex flex-col justify-between space-y-4 shadow-sm">
+                                <div class="space-y-2.5">
+                                    <div class="w-12 h-12 rounded-2xl bg-steal-200 text-steal-600 flex items-center justify-center text-2xl">😊</div>
+                                    <h3 class="font-display font-black text-lg text-steal-600">Komunikasi Asertif</h3>
+                                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                        Menyampaikan pikiran, perasaan, dan batasan diri secara jujur, jelas, sopan, dan percaya diri, sambil tetap membuka ruang untuk mendengarkan orang lain.
+                                    </p>
+                                </div>
+                                <div class="bg-white/95 rounded-xl p-3 border border-steal-200 text-xs text-slate-700">
+                                    <strong class="text-steal-600 block mb-0.5">Pola Sikap:</strong>
+                                    Menghargai hak diri sendiri sekaligus menghargai hak orang lain.
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                // HALAMAN 6 – CONTOH DALAM KEHIDUPAN SEKOLAH
+                case 6:
+                    const currentCase = schoolExamplesData[activeSchoolCaseTab];
+                    return `
+                    <div class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 6 • Penerapan Nyata</span>
+                            <span class="text-xs font-bold text-steal-600 bg-steal-100 px-3 py-1 rounded-full">Studi Situasi di Sekolah</span>
+                        </div>
+
+                        <div>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Contoh dalam Kehidupan Sekolah</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Klik tab situasi di bawah ini untuk membandingkan perbedaan respons pasif, agresif, dan asertif:</p>
+                        </div>
+
+                        <!-- Tab Interaktif 3 Situasi Sekolah -->
+                        <div class="flex flex-wrap gap-2">
+                            ${schoolExamplesData.map((item, idx) => `
+                                <button onclick="selectSchoolCaseTab(${idx})" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-extrabold transition-all ${activeSchoolCaseTab === idx ? 'bg-dusty-500 text-white shadow-xs' : 'bg-white border border-blush-200 text-slate-600 hover:bg-blush-50'}">
+                                    ${item.tabTitle}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Kotak Situasi -->
+                        <div class="bg-ivory-100 border border-blush-200 rounded-2xl p-4">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-dusty-500">Situasi:</span>
+                            <p class="text-sm sm:text-base font-semibold text-slate-800 mt-0.5">${currentCase.situation}</p>
+                        </div>
+
+                        <!-- Perbandingan 3 Respons -->
+                        <div class="space-y-3">
+                            <div class="bg-ice-50 border border-ice-200 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-ice-200 text-ice-600 font-display font-extrabold text-xs shrink-0">Pasif</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${currentCase.pasif}</p>
+                            </div>
+
+                            <div class="bg-blush-50 border border-blush-200 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3">
+                                <span class="px-2.5 py-1 rounded-lg bg-blush-200 text-dusty-600 font-display font-extrabold text-xs shrink-0">Agresif</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${currentCase.agresif}</p>
+                            </div>
+
+                            <div class="bg-steal-50 border-2 border-steal-500 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3 shadow-2xs">
+                                <span class="px-2.5 py-1 rounded-lg bg-steal-500 text-white font-display font-extrabold text-xs shrink-0">Asertif ✓</span>
+                                <p class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">${currentCase.asertif}</p>
+                            </div>
+                        </div>
+                    </div>`;
+
+                // HALAMAN 7 – MANFAAT KOMUNIKASI ASERTIF
+                case 7:
+                    const benefits = [
+                        { icon: "🤝", title: "Membangun Hubungan Sosial yang Sehat", desc: "Pertemanan terjalin atas dasar kejujuran dan saling menghormati, bukan karena rasa takut atau keterpaksaan.", accent: "border-blush-200 bg-blush-50/70" },
+                        { icon: "✨", title: "Meningkatkan Kepercayaan Diri", desc: "Kamu merasa lebih berdaya karena mampu menyuarakan pendapat dan menetapkan batasan diri dengan tenang.", accent: "border-ice-200 bg-ice-50/70" },
+                        { icon: "💡", title: "Mengurangi Kesalahpahaman", desc: "Pesan disampaikan secara jelas dan langsung ke inti, sehingga teman atau guru tidak perlu menebak-nebak maksudmu.", accent: "border-steal-200 bg-steal-50/70" },
+                        { icon: "🕊️", title: "Menyelesaikan Perbedaan Pendapat", desc: "Perbedaan ide dalam diskusi kelas atau organisasi dapat dibahas secara dewasa tanpa memicu pertengkaran.", accent: "border-blush-200 bg-ivory-100" }
+                    ];
+                    return `
+                    <div class="space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 7 • Dampak Positif</span>
+                            <span class="text-xs font-bold text-dusty-600 bg-blush-100 px-3 py-1 rounded-full">Manfaat Komunikasi Asertif</span>
+                        </div>
+
+                        <div>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Manfaat Komunikasi Asertif Bagimu</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Membiasakan diri berkomunikasi secara asertif memberikan banyak dampak positif dalam keseharianmu sebagai pelajar SMA:</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            ${benefits.map(b => `
+                                <div class="rounded-2xl border-2 ${b.accent} p-5 space-y-2">
+                                    <div class="w-11 h-11 rounded-2xl bg-white border border-blush-100 flex items-center justify-center text-2xl shadow-2xs">
+                                        ${b.icon}
+                                    </div>
+                                    <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-800">${b.title}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${b.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+
+                // HALAMAN 8 – RANGKUMAN
+                case 8:
+                    return `
+                    <div class="space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 8 • Intisari Materi</span>
+                            <span class="text-xs font-bold text-ice-600 bg-ice-100 px-3 py-1 rounded-full">Rangkuman Pembelajaran</span>
+                        </div>
+
+                        <div>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Rangkuman Materi</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Poin-poin penting yang perlu kamu ingat dari e-book ini:</p>
+                        </div>
+
+                        <div class="bg-white border-2 border-blush-200 rounded-3xl p-5 sm:p-7 space-y-3.5 shadow-2xs">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-dusty-500 text-white font-display font-black text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    <strong>Komunikasi asertif</strong> adalah cara menyampaikan pikiran, perasaan, dan kebutuhan secara jujur, jelas, dan tegas dengan tetap menghargai hak orang lain.
+                                </p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-blush-500 text-white font-display font-black text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Berbeda dengan komunikasi <strong>pasif</strong> (mengalah dan memendam perasaan) maupun <strong>agresif</strong> (memaksakan kehendak dan menyerang), komunikasi asertif menjaga keseimbangan antara hak diri dan hak orang lain.
+                                </p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-ice-500 text-white font-display font-black text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Ciri komunikasi asertif meliputi sikap <strong>jujur, tegas dan percaya diri, menghargai orang lain, terbuka, berani mengatakan tidak, serta bertanggung jawab</strong>.
+                                </p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-full bg-steal-500 text-white font-display font-black text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Keterampilan ini membantu siswa membangun pertemanan yang sehat, meningkatkan rasa percaya diri, dan menyelesaikan perbedaan pendapat di sekolah secara damai.
+                                </p>
+                            </div>
+                        </div>
+                    </div>`;
+
+                // HALAMAN 9 – REFLEKSI DIRI
+                case 9:
+                    return `
+                    <div class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blush-200 pb-3">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 9 • Evaluasi Personal</span>
+                            <span class="text-xs font-bold text-steal-600 bg-steal-100 px-3 py-1 rounded-full">Lembar Refleksi Diri</span>
+                        </div>
+
+                        <div>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Refleksi Diri</h2>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Luangkan waktu sejenak untuk merenungkan keempat pertanyaan berikut. Kamu juga bisa menuliskan catatan singkatmu secara pribadi:</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-blush-50/70 border border-blush-200 rounded-2xl p-4 space-y-2">
+                                <label class="block font-display font-extrabold text-xs sm:text-sm text-dusty-600">
+                                    1. Apakah aku sudah berani menyampaikan pendapat?
+                                </label>
+                                <textarea id="refl-1" rows="2" placeholder="Tuliskan refleksi singkatmu..." class="w-full rounded-xl border border-blush-200 bg-white p-2.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-dusty-400"></textarea>
+                            </div>
+
+                            <div class="bg-ice-50/70 border border-ice-200 rounded-2xl p-4 space-y-2">
+                                <label class="block font-display font-extrabold text-xs sm:text-sm text-ice-600">
+                                    2. Apakah aku merasa kesulitan mengatakan tidak?
+                                </label>
+                                <textarea id="refl-2" rows="2" placeholder="Tuliskan refleksi singkatmu..." class="w-full rounded-xl border border-ice-200 bg-white p-2.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-ice-500"></textarea>
+                            </div>
+
+                            <div class="bg-steal-50/70 border border-steal-200 rounded-2xl p-4 space-y-2">
+                                <label class="block font-display font-extrabold text-xs sm:text-sm text-steal-600">
+                                    3. Bagaimana caraku menghadapi perbedaan pendapat?
+                                </label>
+                                <textarea id="refl-3" rows="2" placeholder="Tuliskan refleksi singkatmu..." class="w-full rounded-xl border border-steal-200 bg-white p-2.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-steal-500"></textarea>
+                            </div>
+
+                            <div class="bg-ivory-100 border border-blush-200 rounded-2xl p-4 space-y-2">
+                                <label class="block font-display font-extrabold text-xs sm:text-sm text-slate-800">
+                                    4. Apa yang ingin aku tingkatkan dalam berkomunikasi?
+                                </label>
+                                <textarea id="refl-4" rows="2" placeholder="Tuliskan rencana perubahanmu..." class="w-full rounded-xl border border-blush-200 bg-white p-2.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-dusty-400"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span id="refl-status" class="text-xs font-bold text-steal-600"></span>
+                            <button onclick="copyReflectionNotes()" class="px-4 py-2 rounded-xl bg-steal-500 hover:bg-steal-600 text-white font-display font-bold text-xs shadow-2xs transition-colors">
+                                📋 Salin Catatan Refleksi
+                            </button>
+                        </div>
+                    </div>`;
+
+                // HALAMAN 10 – PENUTUP
+                case 10:
+                    return `
+                    <div class="text-center space-y-6 py-4 max-w-2xl mx-auto">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-blush-100 to-ice-100 border-2 border-blush-200 text-3xl shadow-2xs">
+                            🌷
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-dusty-500">Halaman 10 • Penutup</span>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Pesan Penutup</h2>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-blush-50 via-ivory-50 to-ice-50 border-2 border-blush-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5">
+                            <p class="font-display font-bold text-base sm:text-xl text-slate-800 leading-relaxed">
+                                “Setiap orang berhak menyampaikan pikiran dan perasaannya. Belajarlah untuk berani berbicara tanpa melupakan pentingnya menghargai orang lain.”
+                            </p>
+
+                            <div class="pt-1">
+                                <span class="inline-block px-6 py-3 rounded-2xl bg-gradient-to-r from-dusty-500 to-ice-600 text-white font-display font-black text-base sm:text-xl shadow-md">
+                                    “Berani Bicara, Tetap Saling Menghargai!”
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="goToPage(1)" class="px-5 py-2.5 rounded-2xl bg-blush-100 hover:bg-blush-200 text-dusty-600 font-display font-extrabold text-xs sm:text-sm transition-colors">
+                                ↺ Baca Ulang dari Cover
+                            </button>
+                            <button onclick="toggleTocDrawer()" class="px-5 py-2.5 rounded-2xl bg-ice-100 hover:bg-ice-200 text-ice-600 font-display font-extrabold text-xs sm:text-sm transition-colors">
+                                📑 Buka Daftar Isi
+                            </button>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        // ======================================================
+        // FUNGSI NAVIGASI & PEMBARUAN TAMPILAN E-BOOK
+        // ======================================================
+        function renderEbookPage() {
+            const container = document.getElementById('page-content');
+            // Restart animasi transisi halaman
+            container.classList.remove('page-transition');
+            void container.offsetWidth;
+            container.classList.add('page-transition');
+
+            container.innerHTML = getPageHTML(currentPage);
+
+            // Perbarui header & progress bar
+            document.getElementById('current-page-num').textContent = currentPage;
+            const currentChapter = chapters.find(c => c.num === currentPage);
+            document.getElementById('header-chapter-label').textContent = `Halaman ${currentPage}: ${currentChapter.title}`;
+
+            const progressPercent = (currentPage / totalPages) * 100;
+            document.getElementById('reading-progress-bar').style.width = `${progressPercent}%`;
+
+            // Perbarui tombol Sebelumnya & Berikutnya
+            const prevBtn = document.getElementById('btn-prev-page');
+            const nextBtn = document.getElementById('btn-next-page');
+            const nextLabel = document.getElementById('btn-next-label');
+
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages;
+
+            if (currentPage === 1) {
+                nextLabel.textContent = 'Mulai Baca';
+            } else if (currentPage === totalPages) {
+                nextLabel.textContent = 'Selesai';
+            } else {
+                nextLabel.textContent = 'Berikutnya';
+            }
+
+            renderTocList();
+            renderPageDots();
+        }
+
+        function goToPage(pageNum) {
+            if (pageNum < 1 || pageNum > totalPages) return;
+            playPageFlipSound();
+            currentPage = pageNum;
+            renderEbookPage();
+            closeTocDrawer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                goToPage(currentPage + 1);
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+
+        // Render Daftar Isi
+        function renderTocList() {
+            const tocList = document.getElementById('toc-list');
+            tocList.innerHTML = chapters.map(ch => {
+                const isActive = ch.num === currentPage;
+                return `
+                <button onclick="goToPage(${ch.num})" class="w-full text-left px-3.5 py-2.5 rounded-2xl flex items-center gap-3 transition-all ${isActive ? 'bg-gradient-to-r from-dusty-500 to-blush-500 text-white shadow-xs' : 'hover:bg-blush-100/70 text-slate-700'}">
+                    <span class="w-7 h-7 rounded-xl font-display font-black text-xs flex items-center justify-center shrink-0 ${isActive ? 'bg-white/25 text-white' : 'bg-blush-100 text-dusty-600'}">
+                        ${ch.num}
+                    </span>
+                    <div class="min-w-0">
+                        <div class="font-display font-extrabold text-xs sm:text-sm truncate">${ch.title}</div>
+                        <div class="text-[11px] truncate ${isActive ? 'text-blush-50' : 'text-slate-400'}">${ch.subtitle}</div>
+                    </div>
+                </button>`;
+            }).join('');
+        }
+
+        // Render Titik Indikator Halaman
+        function renderPageDots() {
+            const dotsContainer = document.getElementById('page-dots');
+            dotsContainer.innerHTML = chapters.map(ch => {
+                const isActive = ch.num === currentPage;
+                return `
+                <button onclick="goToPage(${ch.num})" title="Halaman ${ch.num}: ${ch.title}" class="h-2.5 rounded-full transition-all ${isActive ? 'w-6 bg-dusty-500' : 'w-2.5 bg-blush-200 hover:bg-blush-400'}"></button>`;
+            }).join('');
+        }
+
+        // Buka / Tutup Drawer Daftar Isi
+        function toggleTocDrawer() {
+            const overlay = document.getElementById('toc-overlay');
+            overlay.classList.toggle('hidden');
+        }
+
+        function closeTocDrawer() {
+            document.getElementById('toc-overlay').classList.add('hidden');
+        }
+
+        // Interaksi Tab Contoh Kasus di Halaman 6
+        function selectSchoolCaseTab(index) {
+            playPageFlipSound();
+            activeSchoolCaseTab = index;
+            renderEbookPage();
+        }
+
+        // Salin Catatan Refleksi (Halaman 9)
+        function copyReflectionNotes() {
+            const r1 = document.getElementById('refl-1')?.value.trim() || '-';
+            const r2 = document.getElementById('refl-2')?.value.trim() || '-';
+            const r3 = document.getElementById('refl-3')?.value.trim() || '-';
+            const r4 = document.getElementById('refl-4')?.value.trim() || '-';
+
+            const summary = `REFLEKSI DIRI - KOMUNIKASI ASERTIF (BK KELAS X)\n1. Keberanian menyampaikan pendapat: ${r1}\n2. Kesulitan mengatakan tidak: ${r2}\n3. Cara menghadapi perbedaan pendapat: ${r3}\n4. Hal yang ingin ditingkatkan: ${r4}`;
+
+            const temp = document.createElement('textarea');
+            temp.value = summary;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            const statusEl = document.getElementById('refl-status');
+            if (statusEl) {
+                statusEl.textContent = '✓ Catatan refleksi berhasil disalin ke clipboard!';
+                setTimeout(() => { statusEl.textContent = ''; }, 3000);
+            }
+        }
+
+        // Navigasi Keyboard (Panah Kiri & Kanan saat tidak mengetik di textarea)
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+            if (e.key === 'Escape') closeTocDrawer();
+        });
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            renderEbookPage();
+        };
+    </script>
+</body>
+</html>
